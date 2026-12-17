@@ -486,6 +486,17 @@ the relocated install directory `usr_t`, which is the label the SELinux policy a
 `semanage fcontext`, and applies it with `restorecon`. Set `gateway_server_selinux_relabel: false`
 to skip this and manage the label yourself.
 
+#### File Ownership
+
+The `iagctl` RPM sets `itential:itential` ownership on the install, configuration, data and log
+directories, and on the files it creates in them (such as `gateway.conf`, `gateway.db` and
+`gateway.log`), every time it is installed or upgraded. When `gateway_server_user` or
+`gateway_server_group` is not `itential`, the collection runs `chown -hR` on those four directories
+after the RPM install so that `gateway_server_user:gateway_server_group` owns everything. Without
+this, the `iagctl` service, which runs as `gateway_server_user`, cannot execute the binary or write
+to the log directory and fails to start. This applies whether or not the directories are relocated,
+and nothing is changed when both variables are `itential`.
+
 #### Additional Notes
 
 - `gateway_server_cache_dir` (`/var/cache/gateway`) and `gateway_server_local_bin_dir`
