@@ -132,6 +132,24 @@
         state: absent
       changed_when: false
 
+# The iagctl RPM hardcodes itential:itential ownership on the install, config, log and data
+# directories (and the files it creates in them, such as gateway.log and gateway.db) on both
+# install and upgrade. Re-own them to gateway_server_user/gateway_server_group so the service
+# can run as a non-default user. chown is used instead of the file module with recurse because
+# it is much faster on large trees, and -h re-owns symlinks rather than their targets.
+- name: Set ownership of the gateway files after the RPM install
+  ansible.builtin.command:
+    argv:
+      - chown
+      - -hR
+      - "{{ gateway_server_user }}:{{ gateway_server_group }}"
+      - "{{ gateway_server_install_dir }}"
+      - "{{ gateway_server_config_dir }}"
+      - "{{ gateway_server_data_dir }}"
+      - "{{ gateway_server_log_server_dir }}"
+  changed_when: true
+  when: gateway_server_user != 'itential' or gateway_server_group != 'itential'
+
 - name: Configure SELinux for the relocated install directory
   ansible.builtin.include_tasks:
     file: configure_selinux.yml
